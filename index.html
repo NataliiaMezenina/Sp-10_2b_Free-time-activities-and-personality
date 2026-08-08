@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Time & Personality — Vocabulary Game</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/nunito@latest/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/nunito@latest/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/nunito@latest/800.css">
+<style>
+:root{
+  --coral:#ff6b6b; --gold:#ffb300; --green:#66bb6a; --red:#e74c3c;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Nunito',sans-serif}
+body{
+  min-height:100vh;
+  background-image:linear-gradient(135deg,rgba(255,107,107,.28),rgba(255,193,7,.28),rgba(102,187,106,.28)),url('https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1c4c94b8e-239d-43c3-8346-f768166b62a9.png');
+  background-size:cover;background-position:center;background-attachment:fixed;
+}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes floatTitle{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* ---------- TOP BAR ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#menuBtn{width:42px;height:42px;font-size:22px;color:var(--coral);background:#fff;border:3px solid var(--coral);border-radius:14px;cursor:pointer;transition:.3s;font-weight:800}
+#menuBtn:hover{background:var(--coral);color:#fff}
+.scorePill{background:linear-gradient(90deg,var(--coral),var(--gold),var(--green));color:#fff;font-weight:800;padding:8px 20px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.25);font-size:15px}
+.scorePill.pulse{animation:pulse .4s}
+/* ---------- SIDEBAR ---------- */
+#sidebar{position:fixed;top:0;bottom:0;left:0;width:280px;background:linear-gradient(160deg,var(--coral),var(--gold),var(--green));transform:translateX(-105%);transition:.3s;z-index:70;padding:20px;overflow-y:auto;color:#fff}
+#sidebar.open{transform:none}
+.sideTitle{font-size:22px;font-weight:800;margin-bottom:18px;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sideItem{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;cursor:pointer;font-weight:700;color:#fff;margin-bottom:6px;background:rgba(255,255,255,.12);transition:.3s;border:none;width:100%;text-align:left;font-size:15px}
+.sideItem:hover{background:rgba(255,255,255,.22)}
+.sideItem.active{background:rgba(255,255,255,.3)}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65;display:none}
+#overlay.show{display:block}
+/* ---------- MAIN ---------- */
+main{padding:76px 16px 50px;max-width:1100px;margin:auto}
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .45s}
+.homeHead{text-align:center;margin-bottom:28px}
+.titleBox{display:inline-block;background:rgba(255,255,255,.94);border:6px solid #fff;border-radius:24px;padding:20px 40px;color:var(--coral);font-size:clamp(28px,5vw,48px);font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:floatTitle 3.2s ease-in-out infinite}
+.subtitle{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);font-size:clamp(16px,2.6vw,22px);font-weight:700;margin-top:16px}
+.homeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px}
+.modeCard{background:rgba(255,255,255,.97);border-radius:20px;padding:20px 12px;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22);border:3px solid #fff;transition:.3s;animation:bounceIn .5s}
+.modeCard:hover{transform:translateY(-6px) scale(1.03)}
+.mcIcon{font-size:40px}
+.mcTitle{font-weight:800;color:#555;margin-top:8px;font-size:16px}
+.backBtn{background:#fff;border:3px solid var(--coral);color:var(--coral);font-weight:800;padding:10px 22px;border-radius:999px;cursor:pointer;transition:.3s;margin-bottom:16px;font-size:15px}
+.backBtn:hover{background:var(--coral);color:#fff}
+.screenTitle{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55);font-size:clamp(22px,4vw,34px);font-weight:800;margin-bottom:18px;text-align:center}
+.taskCard{position:relative;background:rgba(255,255,255,.98);border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.25);border:3px solid #fff;padding:22px;max-width:900px;margin:0 auto 20px;overflow:hidden;animation:bounceIn .45s}
+.taskCard::before{content:'';position:absolute;top:0;left:0;right:0;height:8px;background:linear-gradient(90deg,var(--coral),var(--gold),var(--green))}
+.btn{background:linear-gradient(90deg,var(--coral),var(--gold),var(--green));color:#fff;border:none;border-radius:999px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer;transition:.3s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn:hover{transform:scale(1.05)}
+.btn.small{padding:9px 18px;font-size:14px}
+/* ---------- FLASHCARDS ---------- */
+.cardsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;justify-items:center}
+.fcard{width:100%;max-width:240px;aspect-ratio:3/4;perspective:1000px;cursor:pointer}
+.fcard .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.fcard.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;background:rgba(255,255,255,.98);border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+.face img{width:75%;height:50%;object-fit:contain;border-radius:12px}
+.face .w{font-size:clamp(22px,3vw,30px);font-weight:800;color:#e8544f;text-align:center}
+.face.back{transform:rotateY(180deg);background:linear-gradient(135deg,var(--coral),var(--gold),var(--green))}
+.face.back .t{font-size:clamp(18px,2.5vw,24px);font-weight:800;color:#fff;text-align:center}
+/* ---------- MATCH ---------- */
+.matchGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mbtn{background:#fff;border:3px solid #ffd54f;border-radius:14px;padding:13px;font-weight:700;font-size:16px;cursor:pointer;transition:.2s;color:#444;width:100%}
+.mbtn:hover{transform:scale(1.03)}
+.mbtn.sel{background:#ffd54f;border-color:var(--gold)}
+.mbtn.done{background:var(--green);border-color:var(--green);color:#fff;pointer-events:none}
+.mbtn.bad{animation:shake .4s;border-color:var(--red);background:#ffebee}
+/* ---------- DIALOGUE / QUIZ ---------- */
+.dlgBox{border:4px solid var(--gold);border-radius:16px;background:#fff;padding:18px;margin-bottom:18px}
+.dlgLine{margin-bottom:10px;font-size:16px;font-weight:600;color:#444}
+.spE{color:var(--coral);font-weight:800}
+.spJ{color:var(--green);font-weight:800}
+.qText{font-size:19px;font-weight:800;color:#444;margin-bottom:14px}
+.optGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.optBtn{background:#fff;border:3px solid #eee;border-radius:14px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;transition:.2s;color:#444}
+.optBtn:hover{border-color:var(--gold)}
+.optBtn.correct{background:var(--green);border-color:var(--green);color:#fff}
+.optBtn.wrong{background:var(--red);border-color:var(--red);color:#fff;animation:shake .4s}
+.progress{color:#888;font-weight:700;margin-bottom:10px;font-size:14px}
+/* ---------- CHOOSE ---------- */
+.chRow{background:#fff;border:3px solid #ffd54f;border-radius:16px;padding:16px;margin-bottom:14px}
+.chRow p{font-size:17px;font-weight:700;color:#444;margin-bottom:10px}
+.chRow select{padding:10px 14px;border-radius:12px;border:3px solid var(--gold);font-weight:700;font-size:15px;font-family:inherit;outline:none;background:#fff;max-width:100%}
+.chRow select.good{border-color:var(--green);background:#e8f5e9;color:#2e7d32}
+.chRow select.bad{border-color:var(--red);background:#ffebee;color:#c62828;animation:shake .4s}
+.explain{margin-top:10px;font-weight:700;color:#2e7d32;font-size:14px}
+/* ---------- LISTEN / SPEAK / WRITE ---------- */
+.centerCol{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.bigWord{font-size:28px;font-weight:800;color:#e8544f}
+.ruWord{font-size:20px;font-weight:700;color:#555}
+.exWord{font-size:16px;font-weight:600;color:#777;font-style:italic;max-width:520px}
+.hintWord{font-size:20px;font-weight:800;color:var(--gold);letter-spacing:2px}
+.wIn{width:100%;max-width:420px;padding:14px;border-radius:14px;border:3px solid #ffd54f;font-size:20px;font-weight:700;text-align:center;outline:none;font-family:inherit}
+.wIn.good{border-color:var(--green);background:#e8f5e9;color:#2e7d32}
+.wIn.bad{border-color:var(--red);background:#ffebee;color:#c62828;animation:shake .4s}
+/* ---------- FILL ---------- */
+.fillRow{background:#fff;border:3px solid #ffd54f;border-radius:16px;padding:14px;margin-bottom:12px;font-size:17px;font-weight:600;color:#444}
+.fillIn{border:2px dashed var(--coral);border-radius:10px;padding:6px 10px;width:150px;font-weight:700;text-align:center;outline:none;font-family:inherit;font-size:15px;margin:0 4px}
+.fillIn.good{border-style:solid;border-color:var(--green);background:#e8f5e9;color:#2e7d32}
+.fillIn.bad{border-style:solid;border-color:var(--red);background:#ffebee;color:#c62828;animation:shake .4s}
+.hintRu{color:#999;font-weight:600;font-size:14px}
+.ansShow{color:var(--green);font-weight:800;margin-left:6px}
+/* ---------- MODAL ---------- */
+#modalWrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:100}
+#modalWrap.show{display:flex}
+.modalCard{background:#fff;border-radius:24px;padding:30px 44px;text-align:center;border:6px solid var(--gold);animation:bounceIn .4s;max-width:90%}
+#mIcon{font-size:60px}
+#mText{font-size:22px;font-weight:800;color:#444;margin:10px 0}
+#mScore{font-size:26px;color:var(--green);font-weight:800;margin-bottom:16px}
+/* ---------- MOBILE ---------- */
+@media(max-width:600px){
+  .homeGrid{grid-template-columns:1fr 1fr}
+  .cardsGrid{grid-template-columns:1fr 1fr;gap:12px}
+  .fcard{max-width:170px}
+  .matchGrid{grid-template-columns:1fr}
+  .optGrid{grid-template-columns:1fr}
+  .titleBox{padding:16px 28px}
+  main{padding:70px 10px 40px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button id="menuBtn">☰</button>
+  <div class="scorePill" id="scorePill">⭐ Score: <span id="scoreVal">0</span></div>
+</div>
+
+<div id="overlay"></div>
+
+<aside id="sidebar">
+  <div class="sideTitle">🎈 Free Time & Personality</div>
+  <button class="sideItem" data-mode="home">🏠 Home</button>
+  <button class="sideItem" data-mode="cards">🃏 Flashcards</button>
+  <button class="sideItem" data-mode="match">🔗 Match the Words</button>
+  <button class="sideItem" data-mode="dialogue">💬 Dialogue</button>
+  <button class="sideItem" data-mode="choose">✅ Choose the Word</button>
+  <button class="sideItem" data-mode="listening">👂 Listening</button>
+  <button class="sideItem" data-mode="speaking">🎤 Speaking</button>
+  <button class="sideItem" data-mode="writing">✍️ Writing</button>
+  <button class="sideItem" data-mode="fill">📝 Fill in the Blanks</button>
+</aside>
+
+<main>
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="homeHead">
+      <div class="titleBox">Free Time & Personality</div>
+      <div class="subtitle">Learn activities & character words — play, listen, speak and score stars! ⭐</div>
+    </div>
+    <div class="homeGrid">
+      <div class="modeCard" data-mode="cards"><div class="mcIcon">🃏</div><div class="mcTitle">Flashcards</div></div>
+      <div class="modeCard" data-mode="match"><div class="mcIcon">🔗</div><div class="mcTitle">Match the Words</div></div>
+      <div class="modeCard" data-mode="dialogue"><div class="mcIcon">💬</div><div class="mcTitle">Dialogue</div></div>
+      <div class="modeCard" data-mode="choose"><div class="mcIcon">✅</div><div class="mcTitle">Choose the Word</div></div>
+      <div class="modeCard" data-mode="listening"><div class="mcIcon">👂</div><div class="mcTitle">Listening</div></div>
+      <div class="modeCard" data-mode="speaking"><div class="mcIcon">🎤</div><div class="mcTitle">Speaking</div></div>
+      <div class="modeCard" data-mode="writing"><div class="mcIcon">✍️</div><div class="mcTitle">Writing</div></div>
+      <div class="modeCard" data-mode="fill"><div class="mcIcon">📝</div><div class="mcTitle">Fill in the Blanks</div></div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="screen-cards" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">🃏 Flashcards — tap to flip!</h2>
+    <div class="cardsGrid" id="cardsGrid"></div>
+  </section>
+
+  <!-- MATCH -->
+  <section id="screen-match" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">🔗 Match the Words</h2>
+    <div class="taskCard">
+      <div class="matchGrid" id="matchGrid"></div>
+      <div style="text-align:center;margin-top:16px"><button class="btn" id="newMatchBtn">🔄 New round</button></div>
+    </div>
+  </section>
+
+  <!-- DIALOGUE -->
+  <section id="screen-dialogue" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">💬 Dialogue Comprehension</h2>
+    <div class="taskCard" id="dlgWrap"></div>
+  </section>
+
+  <!-- CHOOSE -->
+  <section id="screen-choose" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">✅ Choose the Correct Word</h2>
+    <div class="taskCard" id="chooseWrap"></div>
+  </section>
+
+  <!-- LISTENING -->
+  <section id="screen-listening" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">👂 Listening</h2>
+    <div class="taskCard" id="listenWrap"></div>
+  </section>
+
+  <!-- SPEAKING -->
+  <section id="screen-speaking" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">🎤 Speaking Practice</h2>
+    <div class="taskCard" id="speakWrap"></div>
+  </section>
+
+  <!-- WRITING -->
+  <section id="screen-writing" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">✍️ Writing</h2>
+    <div class="taskCard" id="writeWrap"></div>
+  </section>
+
+  <!-- FILL -->
+  <section id="screen-fill" class="screen">
+    <button class="backBtn">← Back to menu</button>
+    <h2 class="screenTitle">📝 Fill in the Blanks</h2>
+    <div class="taskCard">
+      <div id="fillWrap"></div>
+      <div style="text-align:center;margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="fillCheckBtn">✔ Check</button>
+        <button class="btn" id="newFillBtn">🔄 New round</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL -->
+<div id="modalWrap">
+  <div class="modalCard">
+    <div id="mIcon">🎉</div>
+    <div id="mText"></div>
+    <div id="mScore"></div>
+    <button class="btn" id="mClose">Continue</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const IMG = {
+  gardening:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1d75974e0-0198-40cc-84c2-7607cc2c957b.png',
+  'white-water rafting':'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/15ca82fdf-d71d-4edf-8125-883d3967bb90.png',
+  fishing:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/11da2d9ab-b764-4a3d-9024-ff115d7c301e.png',
+  skydiving:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1d4c8cd12-1c41-4774-81f9-bc05b976b562.png',
+  'martial arts':'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1b67925d8-c685-4866-9b1a-5da23c3f166f.png',
+  tennis:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/18ace41b6-5f11-42ea-924e-73fdc4ccf3d5.png',
+  'board games':'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/103e97c87-10c0-441e-8a87-660fc39c473e.png',
+  snowboarding:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/16f5dc406-4f8b-46be-8e53-24ae75b6c447.png',
+  archery:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1beb1f83a-85fd-4ce3-a031-4ac3eebad3ce.png',
+  aerobics:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/15098cb91-22d8-4928-949d-960244a2553a.png',
+  adventurous:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/197492718-babc-4526-a0e3-3b7764ab4f3e.png',
+  cautious:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1479df9e4-35ee-4e3d-9c48-bc4d4da976b8.png',
+  creative:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1df1d03fa-8547-4c84-947c-755febdc9f15.png',
+  brave:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/14aa5c6a2-1628-413a-97eb-7d6aa36db28a.png',
+  relaxed:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/12227db96-49e3-49c9-8083-0def2a085892.png',
+  quiet:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/149996ec7-de28-4bc6-b007-ee660dbbfc9f.png',
+  outgoing:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/13feee33c-1fad-4db0-885e-ee49fed0c37b.png',
+  shy:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/1595a7c6d-0928-42b0-ad6c-61edd1de5e4f.png',
+  sociable:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/143ef268c-8e4d-483e-aa6a-7437a458e626.png',
+  determined:'https://image.qwenlm.ai/public_source/38e5da55-d7bd-41f0-9184-6881e7a4823d/18a2768ee-f814-4973-9469-3c38b3338b4c.png'
+};
+const WORDS = [
+  {en:'gardening', ru:'садоводство', ex:'My grandma loves gardening in her backyard.'},
+  {en:'white-water rafting', ru:'рафтинг по горной реке', ex:'We went white-water rafting on the mountain river last summer.'},
+  {en:'fishing', ru:'рыбалка', ex:'Fishing by the lake is so relaxing.'},
+  {en:'skydiving', ru:'прыжки с парашютом', ex:'He tried skydiving for his eighteenth birthday.'},
+  {en:'martial arts', ru:'боевые искусства', ex:'Tom practices martial arts twice a week.'},
+  {en:'tennis', ru:'теннис', ex:'She plays tennis with her friends on Saturdays.'},
+  {en:'board games', ru:'настольные игры', ex:'We play board games when it rains.'},
+  {en:'snowboarding', ru:'сноубординг', ex:'Snowboarding is his favourite winter sport.'},
+  {en:'archery', ru:'стрельба из лука', ex:'Archery requires concentration and a steady hand.'},
+  {en:'aerobics', ru:'аэробика', ex:'My mum does aerobics at the gym on Mondays.'},
+  {en:'adventurous', ru:'любящий приключения', ex:'Adventurous people enjoy skydiving and rafting.'},
+  {en:'cautious', ru:'осторожный', ex:'Cautious people always wear a helmet.'},
+  {en:'creative', ru:'творческий', ex:'Creative people love painting and inventing things.'},
+  {en:'brave', ru:'смелый', ex:'Brave people are not afraid of danger.'},
+  {en:'relaxed', ru:'спокойный, расслабленный', ex:'Relaxed people do not get stressed easily.'},
+  {en:'quiet', ru:'тихий', ex:'Quiet people prefer reading to noisy parties.'},
+  {en:'outgoing', ru:'общительный', ex:'Outgoing people love meeting new friends.'},
+  {en:'shy', ru:'застенчивый', ex:'Shy people feel nervous at big parties.'},
+  {en:'sociable', ru:'коммуникабельный', ex:'Sociable people enjoy team activities.'},
+  {en:'determined', ru:'целеустремлённый', ex:'Determined people never give up.'}
+];
+const DIALOGUE = [
+  {s:'Emma', t:'Hey Jake! What did you do at the weekend?'},
+  {s:'Jake', t:'I went white-water rafting with my brother! It was amazing!'},
+  {s:'Emma', t:'Wow, you are so adventurous! I am too cautious for that.'},
+  {s:'Jake', t:'Haha, true! So what did you do instead?'},
+  {s:'Emma', t:'I stayed home and played board games with my family.'},
+  {s:'Jake', t:'Sounds fun! You are quite sociable, right?'},
+  {s:'Emma', t:'Yes, but I also enjoy quiet evenings — I love gardening.'},
+  {s:'Jake', t:'Really? You must be patient and creative.'},
+  {s:'Emma', t:'Well, gardening is really relaxing! By the way, Tom took up archery.'},
+  {s:'Jake', t:'Archery? That needs concentration. He is really determined, isn\u2019t he?'},
+  {s:'Emma', t:'Yes! He practices every day and never gives up.'},
+  {s:'Jake', t:'Cool! Maybe he will teach us. I am definitely up for trying!'}
+];
+const DLG_Q = [
+  {q:'What did Jake do at the weekend?', opts:['Went white-water rafting','Played board games','Went fishing','Did aerobics'], c:'Went white-water rafting'},
+  {q:'How does Emma describe herself?', opts:['Too cautious','Very adventurous','Quite shy','Really boring'], c:'Too cautious'},
+  {q:'What did Emma do at home?', opts:['Played board games','Went skydiving','Practiced archery','Went snowboarding'], c:'Played board games'},
+  {q:'Which relaxing hobby does Emma love?', opts:['Gardening','Skydiving','Martial arts','White-water rafting'], c:'Gardening'},
+  {q:'Who took up archery?', opts:['Tom','Jake','Emma','Emma\u2019s brother'], c:'Tom'},
+  {q:'Why is Tom good at archery?', opts:['Because he\u2019s determined','Because he\u2019s shy','Because he\u2019s boring','Because he\u2019s cautious'], c:'Because he\u2019s determined'}
+];
+const CHOOSE = [
+  {s:'_____ people enjoy dangerous activities like skydiving and white-water rafting.', opts:['Adventurous','Cautious','Shy','Reserved'], c:'Adventurous', ex:'Adventurous = loving danger and new experiences.'},
+  {s:'My uncle goes _____ on mountain rivers every summer.', opts:['white-water rafting','board games','aerobics','gardening'], c:'white-water rafting', ex:'Rafting happens on rivers — the others don\u2019t.'},
+  {s:'She\u2019s very _____ — she thinks before she acts and avoids risks.', opts:['cautious','brave','outgoing','ambitious'], c:'cautious', ex:'Cautious = careful, avoiding risks.'},
+  {s:'We play _____ like Monopoly and chess on rainy days.', opts:['board games','martial arts','snowboarding','archery'], c:'board games', ex:'Monopoly and chess are board games.'},
+  {s:'He\u2019s _____: he never gives up until he reaches his goal.', opts:['determined','quiet','shy','boring'], c:'determined', ex:'Determined = never giving up.'},
+  {s:'_____ people feel nervous when they meet new people.', opts:['Shy','Sociable','Outgoing','Brave'], c:'Shy', ex:'Shy = nervous around new people.'},
+  {s:'My sister does _____ in the gym three times a week to stay fit.', opts:['aerobics','fishing','archery','skydiving'], c:'aerobics', ex:'Aerobics is a gym exercise activity.'}
+];
+const FILL = [
+  {b:'My grandma loves', a:'in her backyard.', ans:'gardening', ru:'садоводство'},
+  {b:'We went white-water', a:'on the mountain river.', ans:'rafting', ru:'рафтинг'},
+  {b:'Tom practices', a:'twice a week.', ans:'martial arts', ru:'боевые искусства'},
+  {b:'She feels', a:'at big parties.', ans:'shy', ru:'застенчивая'},
+  {b:'', a:'people are not afraid of danger.', ans:'Brave', ru:'смелые'},
+  {b:'We play', a:'when it rains.', ans:'board games', ru:'настольные игры'},
+  {b:'He\u2019s', a:'— he never gives up.', ans:'determined', ru:'целеустремлённый'},
+  {b:'', a:'requires concentration and a steady hand.', ans:'Archery', ru:'стрельба из лука'},
+  {b:'My mum does', a:'at the gym on Mondays.', ans:'aerobics', ru:'аэробика'},
+  {b:'He\u2019s', a:'and loves meeting new people.', ans:'outgoing', ru:'общительный'},
+  {b:'She\u2019s', a:'and always checks everything twice.', ans:'cautious', ru:'осторожная'},
+  {b:'They went', a:'for the first time last summer.', ans:'skydiving', ru:'прыжки с парашютом'},
+  {b:'He\u2019s quite', a:'and doesn\u2019t talk about his feelings.', ans:'reserved', ru:'сдержанный'},
+  {b:'', a:'is my favourite winter activity.', ans:'Snowboarding', ru:'сноубординг'},
+  {b:'She\u2019s very', a:'— she paints and writes stories.', ans:'creative', ru:'творческая'}
+];
+
+/* ================= UTILS ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+let totalScore = 0;
+function addScore(n){
+  totalScore += n;
+  $('#scoreVal').textContent = totalScore;
+  const p = $('#scorePill');
+  p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse');
+}
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function speak(t){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang='en-GB'; u.rate=0.85;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function showResult(icon,text,score){
+  $('#mIcon').textContent = icon;
+  $('#mText').textContent = text;
+  $('#mScore').textContent = score ? ('+'+score+' ⭐') : '';
+  $('#modalWrap').classList.add('show');
+}
+$('#mClose').onclick = () => $('#modalWrap').classList.remove('show');
+
+/* ================= NAVIGATION ================= */
+const INIT = {cards:initCards, match:initMatch, dialogue:initDialogue, choose:initChoose, listening:initListening, speaking:initSpeaking, writing:initWriting, fill:initFill};
+function showScreen(name){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#screen-'+name).classList.add('active');
+  $$('.sideItem').forEach(b=>b.classList.toggle('active', b.dataset.mode===name));
+  closeSidebar();
+  if(INIT[name]) INIT[name]();
+  window.scrollTo(0,0);
+}
+function openSidebar(){ $('#sidebar').classList.add('open'); $('#overlay').classList.add('show'); }
+function closeSidebar(){ $('#sidebar').classList.remove('open'); $('#overlay').classList.remove('show'); }
+$('#menuBtn').onclick = openSidebar;
+$('#overlay').onclick = closeSidebar;
+$$('.sideItem').forEach(b=> b.onclick = ()=> showScreen(b.dataset.mode));
+$$('.modeCard').forEach(c=> c.onclick = ()=> showScreen(c.dataset.mode));
+$$('.backBtn').forEach(b=> b.onclick = ()=> showScreen('home'));
+
+/* ================= FLASHCARDS ================= */
+let cardsRendered = false;
+const flippedOnce = new Set();
+function initCards(){
+  if(cardsRendered) return;
+  cardsRendered = true;
+  const grid = $('#cardsGrid');
+  grid.innerHTML = '';
+  WORDS.forEach(w=>{
+    const card = document.createElement('div');
+    card.className = 'fcard';
+    card.innerHTML =
+      '<div class="inner">'+
+        '<div class="face"><img src="'+IMG[w.en]+'" alt=""><div class="w">'+w.en+'</div></div>'+
+        '<div class="face back"><div class="t">'+w.ru+'</div></div>'+
+      '</div>';
+    card.onclick = ()=>{
+      card.classList.toggle('flipped');
+      if(card.classList.contains('flipped')){
+        speak(w.en);
+        if(!flippedOnce.has(w.en)){ flippedOnce.add(w.en); addScore(1); }
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* ================= MATCH ================= */
+let mSel=null, mDone=0, mEarn=0;
+function initMatch(){
+  mSel=null; mDone=0; mEarn=0;
+  const round = shuffle(WORDS).slice(0,8);
+  const left = shuffle(round), right = shuffle(round);
+  const grid = $('#matchGrid');
+  grid.innerHTML = '';
+  left.forEach(w=>{
+    const b = document.createElement('button');
+    b.className='mbtn'; b.textContent=w.en; b.dataset.w=w.en; b.dataset.side='L';
+    grid.appendChild(b);
+  });
+  right.forEach(w=>{
+    const b = document.createElement('button');
+    b.className='mbtn'; b.textContent=w.ru; b.dataset.w=w.en; b.dataset.side='R';
+    grid.appendChild(b);
+  });
+  grid.querySelectorAll('.mbtn').forEach(b=> b.onclick = ()=> matchClick(b));
+}
+function matchClick(b){
+  if(b.classList.contains('done')) return;
+  if(b.dataset.side==='L'){
+    gridSelClear();
+    mSel = b; b.classList.add('sel');
+    return;
+  }
+  if(!mSel) return;
+  if(mSel.dataset.w === b.dataset.w){
+    mSel.classList.remove('sel');
+    mSel.classList.add('done'); b.classList.add('done');
+    addScore(2); mEarn += 2; mDone++; mSel=null;
+    if(mDone===8){ setTimeout(()=> showResult('🎉','All words matched!',mEarn), 400); }
+  }else{
+    const l=mSel;
+    b.classList.add('bad'); l.classList.add('bad');
+    setTimeout(()=>{ b.classList.remove('bad'); l.classList.remove('bad'); l.classList.remove('sel'); mSel=null; }, 450);
+  }
+}
+function gridSelClear(){ $$('#matchGrid .mbtn.sel').forEach(x=>x.classList.remove('sel')); }
+$('#newMatchBtn').onclick = initMatch;
+
+/* ================= DIALOGUE ================= */
+let dqList=[], dqI=0, dqEarn=0, dlgPhase='read';
+function initDialogue(){
+  dlgPhase='read'; dqI=0; dqEarn=0; dqList=shuffle(DLG_Q);
+  const wrap = $('#dlgWrap');
+  let html = '<div class="dlgBox">';
+  DIALOGUE.forEach(l=>{
+    html += '<div class="dlgLine"><span class="'+(l.s==='Emma'?'spE':'spJ')+'">'+l.s+':</span> '+l.t+'</div>';
+  });
+  html += '</div><div style="text-align:center"><button class="btn" id="dlgStartBtn">Start questions →</button></div>';
+  wrap.innerHTML = html;
+  $('#dlgStartBtn').onclick = ()=>{ dlgPhase='quiz'; renderDQ(); };
+}
+function renderDQ(){
+  const wrap = $('#dlgWrap');
+  if(dqI >= dqList.length){ showResult('💬','Dialogue quiz complete!',dqEarn); initDialogue(); return; }
+  const q = dqList[dqI];
+  let html = '<div class="progress">Question '+(dqI+1)+' / '+dqList.length+'</div>';
+  html += '<div class="qText">'+q.q+'</div><div class="optGrid">';
+  shuffle(q.opts).forEach(o=>{ html += '<button class="optBtn">'+o+'</button>'; });
+  html += '</div>';
+  wrap.innerHTML = html;
+  wrap.querySelectorAll('.optBtn').forEach(b=>{
+    b.onclick = ()=>{
+      wrap.querySelectorAll('.optBtn').forEach(x=> x.onclick=null);
+      if(b.textContent===q.c){ b.classList.add('correct'); addScore(2); dqEarn+=2; }
+      else{
+        b.classList.add('wrong');
+        wrap.querySelectorAll('.optBtn').forEach(x=>{ if(x.textContent===q.c) x.classList.add('correct'); });
+      }
+      setTimeout(()=>{ dqI++; renderDQ(); }, 1000);
+    };
+  });
+}
+
+/* ================= CHOOSE ================= */
+function initChoose(){
+  const wrap = $('#chooseWrap');
+  wrap.innerHTML = '';
+  CHOOSE.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'chRow';
+    row.innerHTML = '<p>'+s2blank(item.s)+'</p>';
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">— choose —</option>';
+    shuffle(item.opts).forEach(o=>{ const op=document.createElement('option'); op.value=o; op.textContent=o; sel.appendChild(op); });
+    const btn = document.createElement('button');
+    btn.className='btn small'; btn.textContent='Check';
+    const ex = document.createElement('div'); ex.className='explain'; ex.style.display='none';
+    row.appendChild(sel); row.appendChild(document.createTextNode(' ')); row.appendChild(btn); row.appendChild(ex);
+    btn.onclick = ()=>{
+      if(!sel.value) { sel.classList.add('bad'); setTimeout(()=>sel.classList.remove('bad'),450); return; }
+      btn.disabled = true; sel.disabled = true;
+      if(sel.value===item.c){ sel.classList.add('good'); addScore(2); ex.textContent='✔ Correct! '+item.ex; }
+      else{ sel.classList.add('bad'); ex.textContent='✘ Correct answer: '+item.c+'. '+item.ex; ex.style.color='#c62828'; }
+      ex.style.display='block';
+    };
+    wrap.appendChild(row);
+  });
+}
+function s2blank(s){ return s.replace('_____','<span style="color:var(--coral)">______</span>'); }
+
+/* ================= LISTENING ================= */
+let lList=[], lI=0, lEarn=0;
+function initListening(){
+  lList = shuffle(WORDS).slice(0,8); lI=0; lEarn=0;
+  renderL();
+}
+function renderL(){
+  const wrap = $('#listenWrap');
+  if(lI>=lList.length){ showResult('👂','Listening complete!',lEarn); initListening(); return; }
+  const w = lList[lI];
+  const others = shuffle(WORDS.filter(x=>x.en!==w.en)).slice(0,3).map(x=>x.ru);
+  const opts = shuffle([w.ru].concat(others));
+  let html = '<div class="centerCol"><div class="progress">Round '+(lI+1)+' / '+lList.length+'</div>'+
+    '<img src="'+IMG[w.en]+'" style="width:150px;height:150px;object-fit:contain;border-radius:16px" alt="">'+
+    '<button class="btn" id="lSpeakBtn">🔊 Listen</button>'+
+    '<div class="optGrid" style="width:100%">';
+  opts.forEach(o=>{ html += '<button class="optBtn">'+o+'</button>'; });
+  html += '</div></div>';
+  wrap.innerHTML = html;
+  $('#lSpeakBtn').onclick = ()=> speak(w.en);
+  setTimeout(()=> speak(w.en), 300);
+  wrap.querySelectorAll('.optBtn').forEach(b=>{
+    b.onclick = ()=>{
+      wrap.querySelectorAll('.optBtn').forEach(x=> x.onclick=null);
+      if(b.textContent===w.ru){ b.classList.add('correct'); addScore(2); lEarn+=2; }
+      else{
+        b.classList.add('wrong');
+        wrap.querySelectorAll('.optBtn').forEach(x=>{ if(x.textContent===w.ru) x.classList.add('correct'); });
+      }
+      setTimeout(()=>{ lI++; renderL(); }, 1000);
+    };
+  });
+}
+
+/* ================= SPEAKING ================= */
+let sList=[], sI=0;
+function initSpeaking(){
+  sList = shuffle(WORDS); sI=0;
+  renderS();
+}
+function renderS(){
+  const wrap = $('#speakWrap');
+  if(sI>=sList.length){ showResult('🎤','Great speaking practice!',null); initSpeaking(); return; }
+  const w = sList[sI];
+  wrap.innerHTML =
+    '<div class="centerCol">'+
+      '<div class="progress">Card '+(sI+1)+' / '+sList.length+'</div>'+
+      '<img src="'+IMG[w.en]+'" style="width:200px;height:200px;object-fit:contain;border-radius:16px" alt="">'+
+      '<div class="bigWord">'+w.en+'</div>'+
+      '<div class="ruWord">'+w.ru+'</div>'+
+      '<div class="exWord">“'+w.ex+'”</div>'+
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">'+
+        '<button class="btn" id="sListen">🔊 Listen</button>'+
+        '<button class="btn" id="sPractice">🎤 Practice</button>'+
+        '<button class="btn" id="sNext">Next →</button>'+
+      '</div>'+
+    '</div>';
+  let practiced = false;
+  $('#sListen').onclick = ()=>{ speak(w.en+'. '+w.ex); };
+  $('#sPractice').onclick = ()=>{
+    speak(w.en);
+    if(!practiced){ practiced=true; addScore(1); }
+  };
+  $('#sNext').onclick = ()=>{ sI++; renderS(); };
+  setTimeout(()=> speak(w.en), 300);
+}
+
+/* ================= WRITING ================= */
+let wList=[], wI=0, wEarn=0;
+function initWriting(){
+  wList = shuffle(WORDS).slice(0,8); wI=0; wEarn=0;
+  renderW();
+}
+function renderW(){
+  const wrap = $('#writeWrap');
+  if(wI>=wList.length){ showResult('✍️','Writing round complete!',wEarn); initWriting(); return; }
+  const w = wList[wI];
+  const hint = w.en[0] + '…';
+  wrap.innerHTML =
+    '<div class="centerCol">'+
+      '<div class="progress">Word '+(wI+1)+' / '+wList.length+'</div>'+
+      '<img src="'+IMG[w.en]+'" style="width:180px;height:180px;object-fit:contain;border-radius:16px" alt="">'+
+      '<div class="ruWord">'+w.ru+'</div>'+
+      '<div class="hintWord">'+hint+'</div>'+
+      '<input class="wIn" id="wInput" placeholder="Type the word in English..." autocomplete="off">'+
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">'+
+        '<button class="btn" id="wCheck">✔ Check</button>'+
+        '<button class="btn" id="wNext" style="display:none">Next →</button>'+
+      '</div>'+
+    '</div>';
+  const inp = $('#wInput');
+  const check = ()=>{
+    const val = inp.value.trim().toLowerCase();
+    if(!val) { inp.classList.add('bad'); setTimeout(()=>inp.classList.remove('bad'),450); return; }
+    inp.disabled = true;
+    $('#wCheck').style.display='none';
+    $('#wNext').style.display='inline-block';
+    if(val === w.en.toLowerCase()){
+      inp.classList.add('good'); addScore(2); wEarn+=2; speak(w.en);
+    }else{
+      inp.classList.add('bad');
+      const show = document.createElement('div');
+      show.className='ansShow'; show.textContent = 'Correct: ' + w.en;
+      inp.parentNode.insertBefore(show, $('#wNext').parentNode);
+    }
+  };
+  $('#wCheck').onclick = check;
+  $('#wNext').onclick = ()=>{ wI++; renderW(); };
+  inp.onkeydown = e=>{ if(e.key==='Enter') check(); };
+  inp.focus();
+}
+
+/* ================= FILL ================= */
+let fList=[];
+function initFill(){
+  fList = shuffle(FILL).slice(0,8);
+  const wrap = $('#fillWrap');
+  wrap.innerHTML = '';
+  fList.forEach((item,i)=>{
+    const row = document.createElement('div');
+    row.className = 'fillRow';
+    row.innerHTML = (item.b? item.b+' ':'') +
+      '<input class="fillIn" data-i="'+i+'" placeholder="..." autocomplete="off">'+
+      ' ' + item.a + ' <span class="hintRu">('+item.ru+')</span><span class="ansShow" id="ans'+i+'"></span>';
+    wrap.appendChild(row);
+  });
+}
+$('#fillCheckBtn').onclick = ()=>{
+  let good = 0;
+  $$('#fillWrap .fillIn').forEach(inp=>{
+    const item = fList[+inp.dataset.i];
+    const val = inp.value.trim().toLowerCase();
+    const ansSpan = $('#ans'+inp.dataset.i);
+    inp.disabled = true;
+    if(val === item.ans.toLowerCase()){ inp.classList.add('good'); addScore(2); good++; }
+    else{ inp.classList.add('bad'); ansSpan.textContent = '→ ' + item.ans; }
+  });
+  if(good === fList.length){ setTimeout(()=> showResult('📝','All blanks correct!', good*2), 400); }
+};
+$('#newFillBtn').onclick = initFill;
+
+/* start */
+showScreen('home');
+</script>
+</body>
+</html>
